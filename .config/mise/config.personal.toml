@@ -1,6 +1,7 @@
 # Personal laptop -- linked as ~/.config/mise/config.toml by `install.sh personal`.
 # Standalone: nothing is shared with config.coreweave.toml.
 [tools]
+antigravity-cli = "latest"
 aws-cli = { version = "latest", symlink_bins = "true" }
 claude-code = "latest"
 codex = "latest"
@@ -17,6 +18,7 @@ ripgrep = "latest"
 rust = "latest"
 uv = "latest"
 zoxide = "latest"
+git-lfs = "latest"
 
 [tools."http:android-platform-tools"]
 version = "latest"
