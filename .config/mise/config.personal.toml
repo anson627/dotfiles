@@ -3,12 +3,16 @@
 [tools]
 antigravity-cli = "latest"
 aws-cli = { version = "latest", symlink_bins = "true" }
+azure-cli = "latest"
 claude-code = "latest"
 codex = "latest"
 fzf = "latest"
+gcloud = "latest"
 gh = "latest"
 glow = "latest"
 go = "latest"
+"go:tailscale.com/cmd/tailscale" = "latest"
+"go:tailscale.com/cmd/tailscaled" = "latest"
 helm = "latest"
 herdr = "latest"
 kubectl = "latest"
