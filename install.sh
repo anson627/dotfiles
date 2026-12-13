@@ -14,7 +14,7 @@ case $os in
     Linux)  shell=bash links=".bash_profile .bashrc" ;;
     *) echo "unsupported OS: $os" >&2; exit 1 ;;
 esac
-links="$links .gitconfig .gitignore_global .vimrc .config/herdr/config.toml"
+links="$links .gitconfig .gitignore_global .vimrc"
 # src=dest: link a repo file under a different name in $HOME.
 links="$links .config/mise/config.$MISE_ENV.toml=.config/mise/config.toml"
 

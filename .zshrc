@@ -17,6 +17,28 @@ path_prepend "$HOME/.local/bin"
 path_prepend "$HOME/.local/share/mise/shims"
 export PATH
 
+if [[ -o interactive && $OSTYPE == darwin* && $CPUTYPE == arm64 &&
+      ! -e /Applications/Herdr.app && ! -e $HOME/Applications/Herdr.app ]]; then
+    (
+        set -eo pipefail
+        PATH=/usr/bin:/bin:/usr/sbin:/sbin
+        lockf -s -t 0 1 || exit 0
+        apps=$HOME/Applications
+        launcher=$HOME/.local/bin/herdr-app
+        [[ ! -e $apps/Herdr.app && ! -e /Applications/Herdr.app ]] || exit 0
+        mkdir -p "$apps" "$HOME/.local/bin"
+        stage=$(mktemp -d "$apps/.herdr.XXXXXXXX")
+        trap 'rm -rf -- "$stage"' EXIT
+        url=$(curl -qfsS --max-time 15 https://releases.herdr.dev/app/latest.json |
+            plutil -extract targets.macos-aarch64.url raw -o - -)
+        [[ $url == https://releases.herdr.dev/app/*/herdr-app-macos-aarch64.tar.gz ]] || exit 1
+        curl -qfsS --max-time 120 "$url" | tar -xzf - -C "$stage"
+        codesign --verify --deep --strict -R '=identifier "dev.herdr.app" and anchor apple generic and certificate leaf[subject.OU] = "2W9652Q7QR"' "$stage/Herdr.app"
+        mv -n "$stage/Herdr.app" "$apps/"
+        [[ -e $launcher || -L $launcher ]] || ln -s "$apps/Herdr.app/Contents/MacOS/Herdr" "$launcher"
+    ) </dev/null >>"$HOME/Library/Logs/herdr-install.log" 2>&1 &!
+fi
+
 # Prompt:  user@host  cwd  (branch) $
 #          sage  grey  blue  tan   orchid
 # Every token opens with %b so bold from one segment can't bleed into the next.
@@ -74,6 +96,7 @@ alias .....='cd ../../../..'
 
 alias claude='claude --dangerously-skip-permissions'
 alias codex='codex --yolo'
+alias agy='agy --dangerously-skip-permissions'
 
 # Source a tool's shell hook from a cache instead of paying the tool's own
 # startup cost; install.sh warms the same files. Stale once the mise config moves.
@@ -100,3 +123,7 @@ else
     compinit -d "$__zcd"
 fi
 unset __zcd
+
+glow() {
+  command glow -w "$(tput cols)" "$@"
+}
